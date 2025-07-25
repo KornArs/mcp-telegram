@@ -6,8 +6,8 @@ from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel
-from telethon import hints, types, utils  # type: ignore
-from telethon.tl import custom, patched  # type: ignore
+from telegram import Message as TelegramMessage # Rename to avoid conflict with local Message class
+from telegram import User, Chat, Document, PhotoSize, Video, Audio, Voice, VideoNote, Sticker
 
 
 class DialogType(Enum):
@@ -35,54 +35,11 @@ class Dialog(BaseModel):
     can_send_message: bool
     """Whether the user can send messages to the dialog."""
 
-    @staticmethod
-    def get_dialog_type(entity: hints.Entity) -> "DialogType":
-        """Get the type of a dialog from a telethon entity."""
-        if isinstance(entity, types.User):
-            if entity.bot:
-                return DialogType.BOT
-            else:
-                return DialogType.USER
-        elif isinstance(entity, types.Chat):
-            return DialogType.GROUP
-        else:
-            if entity.megagroup:
-                return DialogType.GROUP
-            else:
-                return DialogType.CHANNEL
-
-    @staticmethod
-    def from_entity(entity: hints.Entity, can_send_message: bool = False) -> "Dialog":
-        """Convert a `telethon.hints.Entity` object to a `Dialog` object.
-
-        Args:
-            entity (`telethon.hints.Entity`): The entity to convert.
-
-        Returns:
-            `Dialog`: The converted Dialog object.
-        """
-
-        id: int = utils.get_peer_id(entity)  # type: ignore
-        title = utils.get_display_name(entity)  # type: ignore
-        type: DialogType = Dialog.get_dialog_type(entity)
-        username = entity.username if not isinstance(entity, types.Chat) else None
-        phone_number = entity.phone if isinstance(entity, types.User) else None
-
-        return Dialog(
-            id=id,  # type: ignore
-            title=title,
-            type=type,
-            username=username,
-            phone_number=phone_number,
-            unread_messages_count=0,
-            can_send_message=can_send_message,
-        )
-
 
 class Media(BaseModel):
     """A media object."""
 
-    media_id: int
+    media_id: str # file_id is a string in Bot API
     """The ID of the media."""
     mime_type: str | None = None
     """The MIME type of the media."""
@@ -92,35 +49,58 @@ class Media(BaseModel):
     """The size of the file."""
 
     @staticmethod
-    def from_message(message: custom.Message) -> typing.Union["Media", None]:
-        """Convert a `telethon.tl.custom.Message` object to a `Media` object.
+    def from_telegram_message(message: TelegramMessage) -> typing.Union["Media", None]:
+        """Convert a `telegram.Message` object to a `Media` object."""
+        file_id = None
+        mime_type = None
+        file_name = None
+        file_size = None
 
-        Args:
-            message (`telethon.tl.custom.Message`): The message to convert.
+        if message.document:
+            file_id = message.document.file_id
+            mime_type = message.document.mime_type
+            file_name = message.document.file_name
+            file_size = message.document.file_size
+        elif message.photo:
+            # Get the largest photo size
+            if message.photo: # List of PhotoSize
+                largest_photo = max(message.photo, key=lambda p: p.file_size or 0)
+                file_id = largest_photo.file_id
+                # mime_type and file_name are not directly available for photos via Bot API, usually jpg
+                mime_type = "image/jpeg"
+                file_size = largest_photo.file_size
+        elif message.video:
+            file_id = message.video.file_id
+            mime_type = message.video.mime_type
+            file_name = message.video.file_name
+            file_size = message.video.file_size
+        elif message.audio:
+            file_id = message.audio.file_id
+            mime_type = message.audio.mime_type
+            file_name = message.audio.file_name
+            file_size = message.audio.file_size
+        elif message.voice:
+            file_id = message.voice.file_id
+            mime_type = message.voice.mime_type
+            file_name = None # voice notes don't have file_name
+            file_size = message.voice.file_size
+        elif message.video_note:
+            file_id = message.video_note.file_id
+            mime_type = message.video_note.mime_type
+            file_name = None # video notes don't have file_name
+            file_size = message.video_note.file_size
+        elif message.sticker:
+            file_id = message.sticker.file_id
+            mime_type = message.sticker.mime_type
+            file_name = None # stickers don't have file_name
+            file_size = message.sticker.file_size
 
-        Returns:
-            `Media`: The converted Media object.
-        """
-
-        if message.media and message.file:
-            media_id: int
-            if message.photo:
-                media_id = message.photo.id
-            elif message.document:
-                media_id = message.document.id
-            else:
-                # Fallback to message ID if no specific media ID is available
-                media_id = message.id
-
-            file_name = (
-                message.file.name if isinstance(message.file.name, str) else None
-            )
-
+        if file_id:
             return Media(
-                media_id=media_id,
-                mime_type=message.file.mime_type,
+                media_id=file_id,
+                mime_type=mime_type,
                 file_name=file_name,
-                file_size=message.file.size,
+                file_size=file_size,
             )
 
         return None
@@ -131,7 +111,7 @@ class DownloadedMedia(BaseModel):
 
     path: str
     """The path to the downloaded media."""
-    media: Media
+    media: Media | None # media can be None if download fails or message has no media
     """The media object."""
 
 
@@ -142,9 +122,9 @@ class Message(BaseModel):
     """The ID of the message."""
     sender_id: int | None = None
     """The ID of the user who sent the message."""
-    message: str | None = None
+    message: str | None = None # Changed to message to avoid conflict with class name
     """The message text."""
-    outgoing: bool
+    outgoing: bool | None = None # Bot API messages do not always have an 'outgoing' attribute directly
     """Whether the message is outgoing."""
     date: datetime | None = None
     """The date and time the message was sent."""
@@ -154,42 +134,30 @@ class Message(BaseModel):
     """The message ID that this message is replying to."""
 
     @staticmethod
-    def from_message(message: patched.Message) -> "Message":
-        """Convert a `telethon.tl.patched.Message` object to a `Message` object.
-
-        Args:
-            message (`telethon.tl.patched.Message`): The message to convert.
-
-        Returns:
-            `Message`: The converted Message object.
-        """
+    def from_telegram_message(message: TelegramMessage) -> "Message":
+        """Convert a `telegram.Message` object to a `Message` object."""
 
         sender_id: int | None = None
-        if message.from_id:
-            sender_id = int(utils.get_peer_id(message.from_id))  # type: ignore
-        media = Media.from_message(message)
-        message_text: str | None = (
-            message.text if isinstance(message.text, str) else None  # type: ignore
-        )
-        reply_to: int | None = None
-        if message.reply_to and isinstance(message.reply_to, types.MessageReplyHeader):
-            try:
-                reply_to = (
-                    int(message.reply_to.reply_to_msg_id)
-                    if message.reply_to.reply_to_msg_id
-                    else None
-                )
-            except (AttributeError, TypeError, ValueError):
-                reply_to = None
+        if message.from_user:
+            sender_id = message.from_user.id
+        elif message.sender_chat:
+            sender_id = message.sender_chat.id # For channel posts
+
+        media = Media.from_telegram_message(message)
+        message_text: str | None = message.text
+
+        reply_to_message_id: int | None = None
+        if message.reply_to_message:
+            reply_to_message_id = message.reply_to_message.message_id
 
         return Message(
-            message_id=message.id,
+            message_id=message.message_id,
             sender_id=sender_id,
             message=message_text,
-            outgoing=message.out,
+            outgoing=message.from_user.is_bot if message.from_user else None, # A bot's own messages are outgoing
             date=message.date,
             media=media,
-            reply_to=reply_to,
+            reply_to=reply_to_message_id,
         )
 
 

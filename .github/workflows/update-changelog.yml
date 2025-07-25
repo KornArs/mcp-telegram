@@ -1,0 +1,92 @@
+name: Update Changelog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pyproject.toml'
+
+jobs:
+  update-changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+      
+      - name: Get version from pyproject.toml
+        id: get-version
+        run: |
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      
+      - name: Get previous version
+        id: get-prev-version
+        run: |
+          # Получаем предыдущий тег
+          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          if [ -z "$PREV_TAG" ]; then
+            echo "prev_version=0.0.0" >> $GITHUB_OUTPUT
+          else
+            PREV_VERSION=${PREV_TAG#v}
+            echo "prev_version=$PREV_VERSION" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Generate changelog entry
+        id: generate-changelog
+        run: |
+          VERSION="${{ steps.get-version.outputs.version }}"
+          PREV_VERSION="${{ steps.get-prev-version.outputs.prev_version }}"
+          
+          # Получаем коммиты между версиями
+          if [ "$PREV_VERSION" = "0.0.0" ]; then
+            COMMITS=$(git log --oneline --no-merges)
+          else
+            COMMITS=$(git log --oneline --no-merges v$PREV_VERSION..HEAD)
+          fi
+          
+          # Создаем временный файл для changelog
+          echo "## [$VERSION] - $(date +%Y-%m-%d)" > temp_changelog.md
+          echo "" >> temp_changelog.md
+          echo "### Added" >> temp_changelog.md
+          echo "$COMMITS" | grep "feat:" | sed 's/^[a-f0-9]* //' | sed 's/^/- /' >> temp_changelog.md
+          echo "" >> temp_changelog.md
+          echo "### Changed" >> temp_changelog.md
+          echo "$COMMITS" | grep "refactor:" | sed 's/^[a-f0-9]* //' | sed 's/^/- /' >> temp_changelog.md
+          echo "" >> temp_changelog.md
+          echo "### Fixed" >> temp_changelog.md
+          echo "$COMMITS" | grep "fix:" | sed 's/^[a-f0-9]* //' | sed 's/^/- /' >> temp_changelog.md
+          echo "" >> temp_changelog.md
+          echo "### Documentation" >> temp_changelog.md
+          echo "$COMMITS" | grep "docs:" | sed 's/^[a-f0-9]* //' | sed 's/^/- /' >> temp_changelog.md
+          
+          # Читаем содержимое временного файла
+          CHANGELOG_ENTRY=$(cat temp_changelog.md)
+          echo "changelog_entry<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG_ENTRY" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+      
+      - name: Update CHANGELOG.md
+        run: |
+          VERSION="${{ steps.get-version.outputs.version }}"
+          
+          # Создаем временный файл
+          cp CHANGELOG.md CHANGELOG.md.backup
+          
+          # Добавляем новую запись в начало файла (после заголовка)
+          sed -i "/^# Changelog/a\\n${{ steps.generate-changelog.outputs.changelog_entry }}" CHANGELOG.md
+          
+          # Проверяем, что файл изменился
+          if ! cmp -s CHANGELOG.md CHANGELOG.md.backup; then
+            git config --local user.email "action@github.com"
+            git config --local user.name "GitHub Action"
+            git add CHANGELOG.md
+            git commit -m "docs: update changelog for v$VERSION"
+            git push
+          fi 

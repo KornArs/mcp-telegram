@@ -1,92 +1,95 @@
-# Contributing to MCP Telegram
+# Внесение вклада в MCP Telegram
 
-Thank you for your interest in contributing to MCP Telegram! This document provides guidelines and instructions for contributing to this project.
+Благодарим вас за интерес к внесению вклада в MCP Telegram! Этот документ содержит рекомендации и инструкции по внесению вклада в этот проект.
 
-## Development Setup
+## Настройка Среды Разработки
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/dryeab/mcp-telegram.git
-   cd mcp-telegram
-   ```
+1.  **Клонирование репозитория**
+    ```bash
+    git clone https://github.com/dryeab/mcp-telegram.git
+    cd mcp-telegram
+    ```
 
-2. **Set up Python environment**
-   - This project requires Python 3.10 or higher
-   - We use `uv` as our package manager. If you haven't installed it yet:
-     ```bash
-     curl -LsSf https://astral.sh/uv/install.sh | sh
-     ```
-   - Create and activate a virtual environment:
-     ```bash
-     uv venv
-     source .venv/bin/activate  # On Windows, use `.venv\Scripts\activate`
-     ```
+2.  **Настройка окружения Python**
+    *   Для этого проекта требуется Python 3.10 или выше.
+    *   Мы используем `uv` в качестве менеджера пакетов. Вы можете установить его, следуя инструкциям на [официальном сайте uv](https://astral.sh/uv/install) или через `pip`:
+        ```bash
+        pip install uv
+        ```
 
-3. **Install dependencies**
-   ```bash
-   uv pip install -e ".[dev]"
-   ```
+    *   Создайте и активируйте виртуальное окружение:
+        ```bash
+        uv venv
+        source .venv/bin/activate  # Для macOS/Linux
+        # или
+        .venv\Scripts\activate     # Для Windows
+        ```
 
-4. **Set up pre-commit hooks**
-   ```bash
-   pre-commit install
-   ```
+3.  **Установка зависимостей**
+    ```bash
+    uv pip install -e ".[dev]"
+    ```
 
-## Development Workflow
+4.  **Настройка pre-commit хуков**
+    ```bash
+    pre-commit install
+    ```
 
-1. **Create a new branch**
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
+## Рабочий Процесс Разработки
 
-2. **Make your changes**
-   - Write clear, concise commit messages
-   - Follow the existing code style
-   - Update documentation as needed
+1.  **Создание новой ветки**
+    ```bash
+    git checkout -b feat/ваша-фича-нейм
+    ```
 
-3. **Run checks**
-   - Run pre-commit hooks on your changes
-   - Fix any linting issues reported by ruff
+2.  **Внесение изменений**
+    *   Пишите четкие, краткие сообщения коммитов.
+    *   Следуйте существующему стилю кода.
+    *   Обновляйте документацию по мере необходимости.
 
-4. **Submit a Pull Request**
-   - Push your changes to your fork
-   - Create a Pull Request with a clear description of the changes
-   - Link any related issues
+3.  **Запуск проверок**
+    *   Запустите pre-commit хуки для ваших изменений.
+    *   Исправьте все проблемы линтинга, о которых сообщает ruff.
 
-## Code Style Guidelines
+4.  **Отправка Pull Request**
+    *   Загрузите свои изменения в ваш форк.
+    *   Создайте Pull Request с четким описанием изменений.
+    *   Свяжите все соответствующие issues.
 
-- Follow [PEP 8](https://peps.python.org/pep-0008/) style guide
-- Use type hints for function parameters and return values
-- Write docstrings for all public functions, classes, and modules
-- Keep functions focused and single-purpose
-- Use meaningful variable and function names
+## Руководство по Стилю Кода
 
-## Commit Guidelines
+*   Следуйте [PEP 8](https://peps.python.org/pep-0008/) руководству по стилю.
+*   Используйте подсказки типов для параметров функций и возвращаемых значений.
+*   Пишите docstrings для всех публичных функций, классов и модулей.
+*   Сосредоточьте функции на одной цели.
+*   Используйте осмысленные имена переменных и функций.
 
-- Use clear and descriptive commit messages
-- Start with a verb in the present tense (e.g., "Add", "Fix", "Update")
-- Reference issue numbers when applicable
-- Keep commits focused and atomic
+## Руководство по Коммитам
 
-## Documentation
+*   Используйте четкие и описательные сообщения коммитов.
+*   Начинайте с глагола в настоящем времени (например, "Добавить", "Исправить", "Обновить").
+*   При необходимости ссылайтесь на номера issues.
+*   Делайте коммиты сфокусированными и атомарными.
 
-- Update the README.md for any user-facing changes
-- Add docstrings for new functions and classes
-- Include examples for new features
+## Документация
 
-## Pull Request Process
+*   Обновляйте README.md для любых изменений, видимых пользователю.
+*   Добавляйте docstrings для новых функций и классов.
+*   Включайте примеры для новых функций.
 
-1. Update the README.md with details of changes if applicable
-2. The PR may be merged once you have the sign-off of at least one maintainer
+## Процесс Pull Request
 
-## Questions or Need Help?
+1.  Обновите README.md с подробностями изменений, если применимо.
+2.  PR может быть объединен после получения одобрения как минимум одного мейнтейнера.
 
-- Open an issue for any questions
-- Tag maintainers for urgent matters
-- Be respectful and constructive in discussions
+## Вопросы или Нужна Помощь?
 
-## License
+*   Откройте issue для любых вопросов.
+*   Отмечайте мейнтейнеров для срочных вопросов.
+*   Будьте уважительны и конструктивны в обсуждениях.
 
-By contributing to this project, you agree that your contributions will be licensed under the same license as the project (see LICENSE file).
+## Лицензия
 
-Thank you for contributing to MCP Telegram! 
+Внося вклад в этот проект, вы соглашаетесь, что ваши вклады будут лицензироваться на тех же условиях, что и проект (см. файл LICENSE).
+
+Спасибо за ваш вклад в MCP Telegram! 

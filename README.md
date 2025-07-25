@@ -10,103 +10,94 @@
 </div>
 <h3></h3>
 
-**Connect Large Language Models to Telegram via the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction).**
+**Подключайте большие языковые модели к Telegram через [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction).**
 
-Built with [Telethon](https://github.com/LonamiWebs/Telethon), this server allows AI agents to interact with Telegram, enabling features like sending/editing/deleting messages, searching chats, managing drafts, downloading media, and more using the [MTProto](https://core.telegram.org/mtproto).
+Созданный с использованием [python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot), этот сервер позволяет AI-агентам взаимодействовать с Telegram, предоставляя такие функции, как отправка/редактирование/удаление сообщений, загрузка медиафайлов и многое другое, используя официальный [Telegram Bot API](https://core.telegram.org/bots/api).
 
 ---
 <details>
-<summary><strong>Table&nbsp;of&nbsp;Contents</strong></summary>
+<summary><strong>Содержание</strong></summary>
 
-- [🚀 Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-- [⚙️ Usage](#️-usage)
-  - [Login](#login)
-  - [Connect to the MCP server](#connect-to-the-mcp-server)
-- [🧰 Available Tools](#-available-tools)
-  - [📨 Messaging Tools](#-messaging-tools)
-  - [🔍 Search & Navigation](#-search--navigation)
-  - [📝 Draft Management](#-draft-management)
-  - [📂 Media Handling](#-media-handling)
-- [🛠️ Troubleshooting](#️-troubleshooting)
-- [🤝 Contributing](#-contributing)
-- [📝 License](#-license)
+- [🚀 Начало работы](#-начало-работы)
+  - [Предварительные требования](#предварительные-требования)
+  - [Установка](#установка)
+- [⚙️ Использование](#️-использование)
+  - [Вход в систему](#вход-в-систему)
+  - [Подключение к серверу MCP](#подключение-к-серверу-mcp)
+- [🧰 Доступные Инструменты](#-доступные-инструменты)
+  - [📨 Инструменты Обмена Сообщениями](#-инструменты-обмена-сообщениями)
+  - [🔍 Поиск и Навигация](#-поиск-и-навигация)
+  - [📝 Управление Черновиками](#-управление-черновиками)
+  - [📂 Обработка Медиафайлов](#-обработка-медиафайлов)
+- [🛠️ Устранение Неполадок](#️-устранение-неполадок)
+- [🤝 Внесение Вклада](#-внесение-вклада)
+- [📝 Лицензия](#-лицензия)
 
 </details>
 
 ---
 
 
-## 🚀 Getting Started
+## 🚀 Начало работы
 
-### Prerequisites
+### Предварительные требования
 
-- Python 3.10 or higher
-- [`uv`](https://github.com/astral-sh/uv) Install via the [official uv guide](https://github.com/astral-sh/uv#installation).
+- Python 3.10 или выше
+- [`uv`](https://github.com/astral-sh/uv) Установите через [официальное руководство uv](https://github.com/astral-sh/uv#installation).
 
-### Installation
+### Установка
 
-Install the `mcp-telegram` CLI tool:
+Установите инструмент CLI `mcp-telegram`:
 
 ```bash
 uv tool install mcp-telegram
 ```
 
-## ⚙️ Usage
+## ⚙️ Использование
 
 > [!IMPORTANT]
-> Please ensure you have read and understood Telegram's [ToS](https://telegram.org/tos) before using this tool. Misuse of this tool may result in account restrictions.
+> Пожалуйста, убедитесь, что вы прочитали и поняли [Условия использования](https://telegram.org/tos) Telegram перед использованием этого инструмента. Неправильное использование этого инструмента может привести к ограничениям учетной записи.
 
-The `mcp-telegram` command-line tool is your entry point.
+Инструмент командной строки `mcp-telegram` — это ваша точка входа.
 
 ```bash
-mcp-telegram --help # See all commands
+mcp-telegram --help # Показать все команды
 ```
 
-### Login
+### Вход в систему
 
-First, authenticate with your Telegram account:
+Сначала аутентифицируйтесь с помощью токена вашего Telegram бота:
 
 ```bash
 mcp-telegram login
 ```
 
-This interactive command will prompt you for:
+Эта интерактивная команда предложит вам ввести:
 
-- **API ID & API Hash:** Obtain these from [my.telegram.org/apps](https://my.telegram.org/apps).
-- **Phone Number:** Your Telegram-registered phone number (international format, e.g., `+1234567890`).
-- **Verification Code:** Sent to your Telegram account upon first login.
-- **2FA Password:** If you have Two-Factor Authentication enabled.
-
-Your credentials are securely stored in the session file for future use.
+- **Токен Бота:** Получите его от [@BotFather](https://t.me/botfather) в Telegram. Создайте нового бота или выберите существующего, чтобы получить его токен.
 
 > [!WARNING]
-> Keep your API credentials private and never share them publicly
+> Храните токен вашего бота в секрете и никогда не делитесь им публично.
 
-> [!NOTE]
-> Use `mcp-telegram logout` to logout from current session or `mcp-telegram clear-session` to remove all stored session data.
+### Подключение к серверу MCP
 
-### Connect to the MCP server
+Чтобы использовать MCP Telegram с клиентами MCP, такими как Claude Desktop или Cursor, вам нужно будет настроить сервер MCP. Процесс настройки зависит от клиента и операционной системы.
 
-To use MCP Telegram with MCP clients like Claude Desktop or Cursor, you'll need to configure the MCP server. The configuration process varies by client and operating system.
-
-For detailed setup instructions, please refer to:
+Для получения подробных инструкций по настройке, пожалуйста, обратитесь к:
 
 - [Claude Desktop MCP Setup Guide](https://modelcontextprotocol.io/quickstart/user)
 - [Cursor MCP Documentation](https://docs.cursor.com/context/model-context-protocol)
 
-The configuration file should contain:
+Файл конфигурации должен содержать:
 
 ```json
 {
   "mcpServers": {
     "mcp-telegram": {
-      "command": "mcp-telegram" /* Use full path if client can't find the command (e.g. "/usr/local/bin/mcp-telegram"). See IMPORTANT section below for full path instructions. */,
+      "command": "mcp-telegram" /* Используйте полный путь, если клиент не может найти команду (например, "/usr/local/bin/mcp-telegram"). См. раздел ВАЖНО ниже для инструкций по полному пути. */,
       "args": ["start"],
       "env": {
-        "API_ID": "<your_api_id>",
-        "API_HASH": "<your_api_hash>"
+        "BOT_TOKEN": "<your_bot_token>"
       }
     }
   }
@@ -114,78 +105,69 @@ The configuration file should contain:
 ```
 
 > [!Note]
-> Configuration paths vary by OS and client. For example:
+> Пути конфигурации различаются в зависимости от ОС и клиента. Например:
 >
-> - macOS: `~/Library/Application Support/Claude/` or `~/.cursor/`
-> - Windows: `%APPDATA%\Claude\` or `%APPDATA%\Cursor\`
+> - macOS: `~/Library/Application Support/Claude/` или `~/.cursor/`
+> - Windows: `%APPDATA%\Claude\` или `%APPDATA%\Cursor\`
 
 > [!IMPORTANT]
-> If your client cannot execute `mcp-telegram` despite it being accessible in the terminal, try using the full path to the executable. You can find this by running `which mcp-telegram` (macOS/Linux) or `where mcp-telegram` (Windows) in your terminal. Replace the `command` value in the configuration with the full path.
+> Если ваш клиент не может выполнить `mcp-telegram`, несмотря на то, что он доступен в терминале, попробуйте использовать полный путь к исполняемому файлу. Вы можете найти его, запустив `which mcp-telegram` (macOS/Linux) или `where mcp-telegram` (Windows) в своем терминале. Замените значение `command` в конфигурации полным путем.
 
-After saving the configuration file, restart your application.
+После сохранения файла конфигурации перезапустите приложение.
 
-## 🧰 Available Tools
+## 🧰 Доступные Инструменты
 
-Here's a comprehensive list of tools you can use to interact with Telegram through MCP:
+> [!NOTE]
+> **Форматирование текста:** Все инструменты отправки сообщений поддерживают HTML форматирование. Используйте теги `<b>жирный</b>`, `<i>курсив</i>`, `<code>код</code>`, `<a href="ссылка">текст</a>` для красивого отображения.
 
-### 📨 Messaging Tools
+Вот полный список инструментов, которые вы можете использовать для взаимодействия с Telegram через MCP:
 
-| Tool             | Description                                                   |
-| ---------------- | ------------------------------------------------------------- |
-| `send_message`   | ✉️ Send text messages or files to any user, group, or channel |
-| `edit_message`   | ✏️ Modify content of previously sent messages                 |
-| `delete_message` | 🗑️ Remove one or multiple messages                            |
-| `get_messages`   | 📜 Retrieve message history with advanced filtering options   |
+### 📨 Инструменты Обмена Сообщениями
 
-### 🔍 Search & Navigation
+| Инструмент         | Описание                                                  | Текущий Статус |
+| ------------------ | --------------------------------------------------------- | -------------- |
+| `send_message`     | ✉️ Отправлять текстовые сообщения или файлы любому пользователю, группе или каналу | ✅ Работает      |
+| `edit_message`     | ✏️ Изменять содержимое ранее отправленных сообщений      | ✅ Работает      |
+| `delete_message`   | 🗑️ Удалять одно или несколько сообщений                    | ✅ Работает      |
+| `get_messages`     | 📜 Получать историю сообщений с расширенными параметрами фильтрации | ⚠️ Ограничено (боты не поддерживают полную историю) |
 
-| Tool                | Description                                             |
-| ------------------- | ------------------------------------------------------- |
-| `search_dialogs`    | 🔎 Find users, groups, and channels by name or username |
-| `message_from_link` | 🔗 Access specific messages using Telegram links        |
+### 🔍 Поиск и Навигация
 
-### 📝 Draft Management
+| Инструмент            | Описание                                         | Текущий Статус |
+| --------------------- | ------------------------------------------------ | -------------- |
+| `search_dialogs`      | 🔎 Находить пользователей, группы и каналы по имени или username | ⚠️ Ограничено (боты не могут выполнять глобальный поиск) |
+| `message_from_link`   | 🔗 Доступ к конкретным сообщениям по ссылкам Telegram | ✅ Работает      |
 
-| Tool        | Description                                |
-| ----------- | ------------------------------------------ |
-| `get_draft` | 📋 View current message draft for any chat |
-| `set_draft` | ✍️ Create or clear message drafts          |
+### 📝 Управление Черновиками
 
-### 📂 Media Handling
+| Инструмент    | Описание                               |
+| ------------- | -------------------------------------- |
+| `get_draft`   | 📋 Просматривать текущий черновик сообщения для любого чата | ❌ Не поддерживается (боты не имеют черновиков) |
+| `set_draft`   | ✍️ Создавать или очищать черновики сообщений | ❌ Не поддерживается (боты не имеют черновиков) |
 
-| Tool             | Description                                             |
-| ---------------- | ------------------------------------------------------- |
-| `media_download` | 📸 Download photos, videos, and documents from messages |
+### 📂 Обработка Медиафайлов
+
+| Инструмент         | Описание                                             | Текущий Статус |
+| ------------------ | ---------------------------------------------------- | -------------- |
+| `media_download`   | 📸 Загружать фотографии, видео и документы из сообщений | ✅ Работает      |
 
 > [!Note]
-> For detailed parameter information and example use cases, run `mcp-telegram tools` in your terminal.
+> Для получения подробной информации о параметрах и примерах использования, запустите `mcp-telegram tools` в вашем терминале.
 
-## 🛠️ Troubleshooting
+## 🛠️ Устранение Неполадок
 
-### Database Locked Errors
+Если возникли проблемы, убедитесь, что ваш токен бота верен и бот имеет необходимые разрешения в Telegram.
 
-Running multiple `mcp-telegram` instances using the _same session file_ can cause `database is locked` errors due to Telethon's SQLite session storage. Ensure only one instance uses a session file at a time.
+## 🤝 Внесение Вклада
 
-<details>
-<summary>Force-Stopping Existing Processes</summary>
+Мы приветствуем ваш вклад! Если вы хотите помочь улучшить MCP Telegram, пожалуйста, не стесняйтесь отправлять вопросы, запросы функций или запросы на изменение. Ваши отзывы и вклад помогают сделать этот проект лучше для всех.
 
-If you need to stop potentially stuck processes:
+## 📝 Лицензия
 
-- **macOS / Linux:** `pkill -f "mcp-telegram"`
-- **Windows:** `taskkill /F /IM mcp-telegram.exe /T` (Check Task Manager for the exact process name)
-
-</details>
-
-## 🤝 Contributing
-
-We welcome contributions! If you'd like to help improve MCP Telegram, please feel free to submit issues, feature requests, or pull requests. Your feedback and contributions help make this project better for everyone.
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Этот проект лицензирован в соответствии с лицензией MIT — см. файл [LICENSE](LICENSE) для получения подробной информации.
 
 ---
 
 <div align="center">
-  <p>Made with ❤️ by <a href="https://x.com/dryeab">Yeabsira Driba</a></p>
+  <p>Сделано с ❤️ от <a href="https://x.com/dryeab">Yeabsira Driba</a></p>
 </div>

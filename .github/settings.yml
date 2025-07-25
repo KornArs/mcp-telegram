@@ -1,0 +1,69 @@
+# GitHub Repository Settings
+
+# Repository name
+name: mcp-telegram
+
+# Description
+description: "MCP Server for Telegram - Connect LLMs to Telegram via Model Context Protocol"
+
+# Topics/tags
+topics:
+  - mcp
+  - telegram
+  - llm
+  - ai
+  - bot
+  - python
+  - automation
+  - model-context-protocol
+
+# Homepage URL
+homepage: "https://github.com/dryeab/mcp-telegram"
+
+# Has wiki
+has_wiki: false
+
+# Has issues
+has_issues: true
+
+# Has projects
+has_projects: false
+
+# Has downloads
+has_downloads: false
+
+# Default branch
+default_branch: main
+
+# Allow squash merging
+allow_squash_merge: true
+
+# Allow merge commits
+allow_merge_commit: true
+
+# Allow rebase merging
+allow_rebase_merge: true
+
+# Delete branch on merge
+delete_branch_on_merge: true
+
+# Allow auto-merge
+allow_auto_merge: false
+
+# Allow update branch
+allow_update_branch: false
+
+# Security and analysis
+security_and_analysis:
+  secret_scanning:
+    status: enabled
+  secret_scanning_push_protection:
+    status: enabled
+  dependency_graph:
+    status: enabled
+  dependabot_alerts:
+    status: enabled
+  dependabot_security_updates:
+    status: enabled
+  advanced_security:
+    status: disabled 

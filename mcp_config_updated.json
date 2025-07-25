@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "getstack": {
+      "command": "C:\\Users\\Герман\\AppData\\Roaming\\Python\\Python311\\Scripts\\uvx.exe",
+      "args": [
+        "getstack-mcp@latest"
+      ],
+      "description": "MCP server for getting templates",
+      "disabled": false
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "mcp-telegram": {
+      "command": "python",
+      "args": ["-m", "mcp_telegram.cli", "start"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "cwd": "${workspaceFolder}",
+      "description": "MCP server for Telegram bot operations",
+      "disabled": false
+    }
+  }
+} 

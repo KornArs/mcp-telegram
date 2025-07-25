@@ -1,0 +1,82 @@
+name: Version Bump
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  version-bump:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@v1
+        with:
+          version: "latest"
+      
+      - name: Install dependencies
+        run: |
+          uv pip install -e ".[dev]"
+      
+      - name: Check commit messages for version bump
+        id: check-commits
+        run: |
+          # Проверяем, есть ли коммиты с префиксами для версионирования
+          COMMITS=$(git log --oneline ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
+          
+          if echo "$COMMITS" | grep -q "feat:"; then
+            echo "bump=minor" >> $GITHUB_OUTPUT
+          elif echo "$COMMITS" | grep -q "fix:"; then
+            echo "bump=patch" >> $GITHUB_OUTPUT
+          elif echo "$COMMITS" | grep -q "BREAKING CHANGE:"; then
+            echo "bump=major" >> $GITHUB_OUTPUT
+          else
+            echo "bump=none" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Bump version
+        if: steps.check-commits.outputs.bump != 'none'
+        run: |
+          # Читаем текущую версию
+          CURRENT_VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          
+          # Разбиваем версию на части
+          IFS='.' read -ra VERSION_PARTS <<< "$CURRENT_VERSION"
+          MAJOR=${VERSION_PARTS[0]}
+          MINOR=${VERSION_PARTS[1]}
+          PATCH=${VERSION_PARTS[2]}
+          
+          # Обновляем версию в зависимости от типа изменений
+          if [ "${{ steps.check-commits.outputs.bump }}" = "major" ]; then
+            NEW_MAJOR=$((MAJOR + 1))
+            NEW_VERSION="${NEW_MAJOR}.0.0"
+          elif [ "${{ steps.check-commits.outputs.bump }}" = "minor" ]; then
+            NEW_MINOR=$((MINOR + 1))
+            NEW_VERSION="${MAJOR}.${NEW_MINOR}.0"
+          else
+            NEW_PATCH=$((PATCH + 1))
+            NEW_VERSION="${MAJOR}.${MINOR}.${NEW_PATCH}"
+          fi
+          
+          echo "Bumping version from $CURRENT_VERSION to $NEW_VERSION"
+          
+          # Обновляем версию в pyproject.toml
+          sed -i "s/version = \"$CURRENT_VERSION\"/version = \"$NEW_VERSION\"/" pyproject.toml
+          
+          # Создаем коммит с обновлением версии
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add pyproject.toml
+          git commit -m "chore: bump version to $NEW_VERSION"
+          git push 
