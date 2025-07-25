@@ -1,6 +1,6 @@
 [project]
 name = "mcp-telegram"
-version = "0.1.11"
+version = "0.1.12"
 description = "MCP Server for Telegram"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -58,5 +58,5 @@ line-length = 88
 target-version = "py310"
 
 [project.urls]
-Repository = "https://github.com/dryeab/mcp-telegram"
-Issues = "https://github.com/dryeab/mcp-telegram/issues"
+Repository = "https://github.com/KornArs/mcp-telegram"
+Issues = "https://github.com/KornArs/mcp-telegram/issues"
